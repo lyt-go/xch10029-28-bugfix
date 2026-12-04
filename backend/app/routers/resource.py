@@ -174,20 +174,41 @@ def survey_to_review_to_treat() -> dict[str, Any]:
 
 @router.get("/cross/treat-fund")
 def treat_to_fund() -> dict[str, Any]:
-    """工程治理 → 资金拨付的数据链路。"""
+    """工程治理 → 资金拨付的数据链路。
+
+    存量口径不一致（数值/旧文本/缺币种混排）时不能直接 sum 字符串，
+    统一走金额解析：跨币种不相加，缺币种挂待核，可用额单独给出。
+    """
+    from app.services.fund_allocate import FundAllocateService
+    from app.services.money import UNKNOWN_CURRENCY
+
     all_treats = store.rows("engineering_treat")
     all_funds = store.rows("fund_allocate")
+    fund_service = FundAllocateService()
 
     chains = []
     for treat in all_treats:
         treat_id = treat["id"]
         target = f"engineering_treat-{treat_id}"
         related_funds = [f for f in all_funds if f.get("关联工程") == target]
+        enriched = [fund_service.enrich(f) for f in related_funds]
+        # 只有币种明确、已复核的人民币金额才计入可确认合计；其余不参与求和。
+        confirmed_cny = 0.0
+        pending_currency = 0
+        for fund in related_funds:
+            money = fund_service.parse_fund_money(fund)
+            if money.amount is None or money.currency == UNKNOWN_CURRENCY or not money.verified:
+                pending_currency += 1
+            elif money.currency == "CNY":
+                confirmed_cny += money.amount
         chains.append({
             "treatment": treat,
-            "funds": related_funds,
+            "funds": enriched,
             "fund_count": len(related_funds),
-            "total_allocated": sum(f.get("到账金额", 0) or 0 for f in related_funds),
+            # 兼容旧字段：仅累计可安全解析的数值口径，杜绝字符串求和报错。
+            "total_allocated": confirmed_cny,
+            "已核人民币实到小计": confirmed_cny,
+            "待核来款数": pending_currency,
         })
     return {"total": len(chains), "chains": chains}
 

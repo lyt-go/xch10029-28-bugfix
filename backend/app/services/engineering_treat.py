@@ -9,7 +9,7 @@ class EngineeringTreatService(BaseModuleService):
     ENTITY = "治理工程"
     OPERATION_TERM = "批准立项"
     ACTION_HOLD = None
-    LIST_FIELDS = ["关联隐患点", "工程类型", "承建单位", "工程进度", "投资金额", "监理单位", "开工日期", "备注说明"]
+    LIST_FIELDS = ["关联隐患点", "工程编号", "工程类型", "承建单位", "工程进度", "投资金额", "监理单位", "开工日期", "备注说明"]
     REQUIRED_FIELDS = ["关联隐患点", "工程类型", "承建单位"]
     STATUS_ORDER = ["待立项", "施工中", "已竣工", "验收中", "已验收"]
     ACTION_RULES = {"批准立项": "施工中", "开工登记": "已竣工", "竣工登记": "验收中", "验收通过": "已验收"}

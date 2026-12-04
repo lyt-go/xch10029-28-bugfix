@@ -34,6 +34,7 @@ const navItems = [
   { label: "地质调查", path: "/geology_survey" },
   { label: "专家评审", path: "/expert_review" },
   { label: "工程治理", path: "/engineering_treat" },
+  { label: "工程入账复核", path: "/fund_review" },
   { label: "资金拨付", path: "/fund_allocate" },
   { label: "无人机巡查", path: "/drone_survey" },
   { label: "卫星InSAR", path: "/satellite_insar" },
